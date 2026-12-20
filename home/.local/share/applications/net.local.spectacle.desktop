@@ -1,0 +1,7 @@
+[Desktop Entry]
+Exec=/home/chris/.local/bin/screenshot-region
+Name=Screenshot
+NoDisplay=true
+StartupNotify=false
+Type=Application
+X-KDE-GlobalAccel-CommandShortcut=true

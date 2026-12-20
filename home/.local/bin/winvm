@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Open the Windows 11 VM from a terminal, fully detached: the terminal can be closed right away.
+# Same behaviour as the "Windows 11 VM" launcher (starts the VM, shuts it down when the window closes).
+setsid -f "$HOME/bin/win11-open.sh" </dev/null >/dev/null 2>&1

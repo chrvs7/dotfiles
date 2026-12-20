@@ -1,0 +1,7 @@
+[Desktop Entry]
+Exec=/home/chris/.local/bin/obs-save-replay
+Name=OBS Save Replay
+NoDisplay=true
+StartupNotify=false
+Type=Application
+X-KDE-GlobalAccel-CommandShortcut=true

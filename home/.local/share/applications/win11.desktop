@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Windows 11 VM
+GenericName=Virtual Machine
+Comment=Start the win11 VM if needed and open it in virt-viewer
+Exec=/home/chris/bin/win11-open.sh
+Icon=virt-manager
+Terminal=false
+Categories=System;Emulator;
+Keywords=windows;vm;virtual;win11;
+StartupWMClass=remote-viewer

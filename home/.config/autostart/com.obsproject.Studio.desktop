@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=OBS Studio (Replay Buffer)
+Comment=Start OBS in the tray with the replay buffer running
+Exec=sh -c "sleep 5; exec obs --minimize-to-tray --startreplaybuffer --disable-shutdown-check --disable-missing-files-check"
+Icon=com.obsproject.Studio
+Terminal=false
+X-KDE-autostart-phase=2

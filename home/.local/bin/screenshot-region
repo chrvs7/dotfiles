@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Silent region screenshot: save to ~/Pictures/Screenshots, copy to clipboard,
+# then show a notification with an "Open" button. Bound to Print in KDE.
+set -uo pipefail
+
+dir="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/Screenshots"
+mkdir -p "$dir"
+file="$dir/Screenshot_$(date +%Y%m%d_%H%M%S).png"
+
+spectacle -b -n -r -o "$file" || exit 1
+# Region selection cancelled (Esc) -> no file, nothing to do.
+[[ -s "$file" ]] || exit 0
+
+# Spectacle ignores -c when -o is given, so copy the image ourselves.
+command -v wl-copy >/dev/null && wl-copy --type image/png < "$file"
+
+action=$(notify-send -a Spectacle -i "$file" -t 8000 \
+    -A open=Open -A folder="Show in folder" \
+    "Screenshot saved" "$(basename "$file")")
+
+case "$action" in
+    open)   xdg-open "$file" ;;
+    folder) dbus-send --session --dest=org.freedesktop.FileManager1 --type=method_call \
+                /org/freedesktop/FileManager1 org.freedesktop.FileManager1.ShowItems \
+                array:string:"file://$file" string:"" ;;
+esac

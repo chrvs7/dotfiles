@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Save the OBS replay buffer via obs-websocket. Bound to Ctrl+PgUp in KDE.
+# Reads port/password from the obs-websocket config at runtime.
+set -uo pipefail
+
+OBS_CMD=/usr/bin/obs-cmd
+JQ=/usr/bin/jq
+CONFIG="$HOME/.config/obs-studio/plugin_config/obs-websocket/config.json"
+LOG="$HOME/.local/state/obs-save-replay.log"
+
+log_err() {
+    mkdir -p "$(dirname "$LOG")"
+    printf '%s %s\n' "$(date '+%F %T')" "$*" >> "$LOG"
+}
+
+if [[ ! -r "$CONFIG" ]]; then
+    log_err "config not readable: $CONFIG"
+    exit 1
+fi
+
+if ! cfg=$("$JQ" -r '[.server_enabled, .server_port, .auth_required, (.server_password // "")] | @tsv' "$CONFIG" 2>&1); then
+    log_err "failed to parse $CONFIG: $cfg"
+    exit 1
+fi
+IFS=$'\t' read -r enabled port auth password <<< "$cfg"
+
+if [[ "$enabled" != "true" ]]; then
+    log_err "obs-websocket server is disabled (enable in OBS: Tools > WebSocket Server Settings)"
+    exit 1
+fi
+
+if [[ "$auth" == "true" && -n "$password" ]]; then
+    url="obsws://localhost:${port}/${password}"
+else
+    url="obsws://localhost:${port}"
+fi
+
+# Pass the URL via env var so the password doesn't show up in `ps`.
+if ! out=$(OBS_WEBSOCKET_URL="$url" "$OBS_CMD" replay save 2>&1); then
+    log_err "obs-cmd replay save failed: ${out//$password/<redacted>}"
+    exit 1
+fi
