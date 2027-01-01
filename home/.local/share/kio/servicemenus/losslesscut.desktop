@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Service
+MimeType=video/*;
+Actions=openInLosslessCut;
+X-KDE-Priority=TopLevel
+
+[Desktop Action openInLosslessCut]
+Name=Open in LosslessCut
+Icon=no.mifi.losslesscut
+Exec=flatpak run no.mifi.losslesscut %F

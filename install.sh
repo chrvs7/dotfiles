@@ -52,6 +52,15 @@ if command -v fish >/dev/null; then
     fish -c 'fish_add_path -U ~/.local/bin' || true   # exits 1 if already there
 fi
 
+# 6. Dolphin: show previews (video thumbnails etc.) in every folder.
+#    Dolphin keeps its view settings in an xattr on this directory.
+vp="$HOME/.local/share/dolphin/view_properties/global"
+attr='user.kde.fm.viewproperties#1'
+mkdir -p "$vp"
+if props=$(getfattr --only-values -n "$attr" "$vp" 2>/dev/null) && [[ "$props" == *PreviewsShown=false* ]]; then
+    setfattr -n "$attr" -v "${props/PreviewsShown=false/PreviewsShown=true}"$'\n' "$vp"
+fi
+
 mkdir -p "$HOME/vm-setup"   # win11-open.sh logs the viewer's errors here
 update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
 
